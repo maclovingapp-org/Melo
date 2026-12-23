@@ -112,10 +112,10 @@ Pick the **Melo** scheme, choose your own team under Signing & Capabilities, and
 
 ## More free Mac apps from Macloving
 
-- [Keyclack](https://macloving.app/apps/keyclack): Hear the sound of a mechanical keyboard as you type, on the keyboard you already have.
+- [Keyclack](https://github.com/maclovingapp-org/Keyclack): Hear the sound of a mechanical keyboard as you type, on the keyboard you already have.
 - [MIDI Maker AI](https://macloving.app/apps/midimaker): Turn a recording into MIDI you can edit.
-- [MIDI Studio](https://macloving.app/apps/midistudio): Write, edit and export MIDI songs.
-- [Murmura](https://macloving.app/apps/murmura): Mix rain, wind, a café, a fire, waves and coloured noise into the room you work best in.
+- [MIDI Studio](https://github.com/maclovingapp-org/MIDIStudio): Write, edit and export MIDI songs.
+- [Murmura](https://github.com/maclovingapp-org/Murmura): Mix rain, wind, a café, a fire, waves and coloured noise into the room you work best in.
 
 See [all apps](https://macloving.app/apps).
 
