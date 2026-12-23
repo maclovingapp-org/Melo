@@ -1,0 +1,754 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02A4DFD0913E5AAD1F08EEFB /* WaveformStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4ECF5FDE99138C9CC498515 /* WaveformStrip.swift */; };
+		146F8A28ABE6F58935EC8C93 /* Track.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8CB52A84B7D4A211EF5E0D1 /* Track.swift */; };
+		17212F5F8F12CB0085C066C3 /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB82FA6526B7E3206779B515 /* PlaylistView.swift */; };
+		1CF98F402ABBF6B989312B27 /* MarqueeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DC6703BD617C19F3729C17 /* MarqueeText.swift */; };
+		25CFDF73FE7C81D8E6C325D7 /* PlaylistParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962D75D938790EDF3FB2B072 /* PlaylistParser.swift */; };
+		288DFD4AD9BA4F4FAA4069D5 /* MIDIFileSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB8E2E149F302DCBD056569 /* MIDIFileSupport.swift */; };
+		29A8D2AC21CB6EF1E06A87E4 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165B7BB074BEA440987FB848 /* WindowController.swift */; };
+		3C841C54099214B3E8ED88D0 /* DeckDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E6DFEBB38160653C012208 /* DeckDisplay.swift */; };
+		3DA6FEF5B89778AB16D2B197 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE5B169B890B7E71B330E2D /* Theme.swift */; };
+		3F61AFCA55BCE7111E9D359B /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D335014F759B494F1F5C2D07 /* CollectionsView.swift */; };
+		4E874C41FABF99F096186438 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FD5C3D45D603CFE99474BC4 /* Assets.xcassets */; };
+		544C9F0C5101CCEE24436598 /* EqualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4725583B1BD9CFE76C57AF4 /* EqualizerView.swift */; };
+		54D13A5F6ACB01EF64FA18AB /* WaveformAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 096DE4F1ED07D4301C003BC2 /* WaveformAnalyzer.swift */; };
+		64F256E389148148CF8CBDD5 /* OptionsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA7338267E678B104447A48 /* OptionsPopover.swift */; };
+		717E618BB4D19CF0ABB8BCDF /* EQPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22556A9FE6572D8E7675F84 /* EQPreset.swift */; };
+		7DDCF07A81345235EFE5BDD6 /* VolumeScrollOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99E2F8B739EF319265228D4 /* VolumeScrollOverlay.swift */; };
+		86267C296BEF9E1A407CF7DA /* SpectrumLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = A327DBE8F21236ADE8CF8147 /* SpectrumLight.swift */; };
+		9424B3B984D7BB15DEF07B52 /* MeloCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424D75EF05880B382B70ED67 /* MeloCoreTests.swift */; };
+		9819C2087FF448E372848222 /* MainPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893316A04CA8D55D1D5264B9 /* MainPlayerView.swift */; };
+		9D86E751757D25966C564D9B /* MeloFFmpegBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = D7D91D1885F10CEF4ECFBCAA /* MeloFFmpegBridge.c */; };
+		A1D4CFA1EF1B865839517CF6 /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = D021629EA4FE40BED52CCAE0 /* MaclovingKit */; };
+		A65FDBB44D4EC70B34FB6C73 /* AnimatedEqBars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06DAFB365B745D49453C3F1 /* AnimatedEqBars.swift */; };
+		A8DC75A628DEF19579533CBD /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E53FDBEA13CC0E5CB3D4D0D1 /* AudioEngine.swift */; };
+		AC2899FCF2E1C6BCBFD6981B /* SpectrumAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2108E453CC1C0962604772DB /* SpectrumAnalyzer.swift */; };
+		AD51AC87D83AA9799A9AECDD /* SavedCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C4AC03D30714B92CF78F15 /* SavedCollection.swift */; };
+		BB8DC9234B98047F8A7BA837 /* MeloApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FFE089F5F670C84DAF9EA07 /* MeloApp.swift */; };
+		C1D46F8B5F92C9721AF57929 /* DeckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7034DE7920A32BF5940778 /* DeckTests.swift */; };
+		C2871E5C8DBACAA738A12DC6 /* NavigationTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691C28790FCC213A1C805016 /* NavigationTabBar.swift */; };
+		C779994C1BEF41F523E048A7 /* DeckControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD51E86D6C633B0F1F67A6CB /* DeckControls.swift */; };
+		CC424056C76DEB8AB8C113A1 /* HoverTip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B51F5476233CAFDD67A45BB /* HoverTip.swift */; };
+		CD567A2249E4D70D498BACC2 /* TrackInfoPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = D372BE457064FCF5F1A208A1 /* TrackInfoPopover.swift */; };
+		D24CB7CBBE132ECE964BFA0C /* NowPlayingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED72BD58F84841E16BCFFC72 /* NowPlayingManager.swift */; };
+		DAB2E58F86865974877D8539 /* PlayerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 911119AB260E724A09E4AD06 /* PlayerStore.swift */; };
+		E9ABF8217971AC9CD6998762 /* DeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6187160A1A3AE97177A7754F /* DeckView.swift */; };
+		EDA7E874583C2DBAA482EC77 /* AudioDeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 339D677A914309DA70927F44 /* AudioDeviceManager.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F670EBA0E265ED9985E653E6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 09BAA320A82F7CCE1ABC8C3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FD398EFC5F363FB5D71ACF52;
+			remoteInfo = Melo;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		096DE4F1ED07D4301C003BC2 /* WaveformAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformAnalyzer.swift; sourceTree = "<group>"; };
+		13C4AC03D30714B92CF78F15 /* SavedCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedCollection.swift; sourceTree = "<group>"; };
+		165B7BB074BEA440987FB848 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
+		1B51F5476233CAFDD67A45BB /* HoverTip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTip.swift; sourceTree = "<group>"; };
+		2108E453CC1C0962604772DB /* SpectrumAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumAnalyzer.swift; sourceTree = "<group>"; };
+		339D677A914309DA70927F44 /* AudioDeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDeviceManager.swift; sourceTree = "<group>"; };
+		3D497930F750354E56594C19 /* Melo-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Melo-Bridging-Header.h"; sourceTree = "<group>"; };
+		424D75EF05880B382B70ED67 /* MeloCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloCoreTests.swift; sourceTree = "<group>"; };
+		55E5D15508BC52CCA5ABC990 /* Melo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Melo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5CE5B169B890B7E71B330E2D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		6187160A1A3AE97177A7754F /* DeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckView.swift; sourceTree = "<group>"; };
+		691C28790FCC213A1C805016 /* NavigationTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTabBar.swift; sourceTree = "<group>"; };
+		6E7034DE7920A32BF5940778 /* DeckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckTests.swift; sourceTree = "<group>"; };
+		7FD5C3D45D603CFE99474BC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		893316A04CA8D55D1D5264B9 /* MainPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPlayerView.swift; sourceTree = "<group>"; };
+		911119AB260E724A09E4AD06 /* PlayerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerStore.swift; sourceTree = "<group>"; };
+		962D75D938790EDF3FB2B072 /* PlaylistParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistParser.swift; sourceTree = "<group>"; };
+		9AA68ECEEEFCCBBB39426271 /* MeloFFmpegBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MeloFFmpegBridge.h; sourceTree = "<group>"; };
+		9FFE089F5F670C84DAF9EA07 /* MeloApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloApp.swift; sourceTree = "<group>"; };
+		A22556A9FE6572D8E7675F84 /* EQPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EQPreset.swift; sourceTree = "<group>"; };
+		A327DBE8F21236ADE8CF8147 /* SpectrumLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumLight.swift; sourceTree = "<group>"; };
+		A4725583B1BD9CFE76C57AF4 /* EqualizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqualizerView.swift; sourceTree = "<group>"; };
+		AEA7338267E678B104447A48 /* OptionsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsPopover.swift; sourceTree = "<group>"; };
+		B99E2F8B739EF319265228D4 /* VolumeScrollOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeScrollOverlay.swift; sourceTree = "<group>"; };
+		C6FDC4411149AB987BFD3201 /* MeloTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8CB52A84B7D4A211EF5E0D1 /* Track.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
+		D335014F759B494F1F5C2D07 /* CollectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsView.swift; sourceTree = "<group>"; };
+		D372BE457064FCF5F1A208A1 /* TrackInfoPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackInfoPopover.swift; sourceTree = "<group>"; };
+		D6DC6703BD617C19F3729C17 /* MarqueeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarqueeText.swift; sourceTree = "<group>"; };
+		D7D91D1885F10CEF4ECFBCAA /* MeloFFmpegBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = MeloFFmpegBridge.c; sourceTree = "<group>"; };
+		E53FDBEA13CC0E5CB3D4D0D1 /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
+		E9E6DFEBB38160653C012208 /* DeckDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckDisplay.swift; sourceTree = "<group>"; };
+		ED72BD58F84841E16BCFFC72 /* NowPlayingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingManager.swift; sourceTree = "<group>"; };
+		F06DAFB365B745D49453C3F1 /* AnimatedEqBars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedEqBars.swift; sourceTree = "<group>"; };
+		F4ECF5FDE99138C9CC498515 /* WaveformStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformStrip.swift; sourceTree = "<group>"; };
+		FB82FA6526B7E3206779B515 /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
+		FD51E86D6C633B0F1F67A6CB /* DeckControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckControls.swift; sourceTree = "<group>"; };
+		FFB8E2E149F302DCBD056569 /* MIDIFileSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIFileSupport.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		520D0992B09FA2A4D72C7ACF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1D4CFA1EF1B865839517CF6 /* MaclovingKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		202D0DA64522ACD2CEC4DCA7 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				339D677A914309DA70927F44 /* AudioDeviceManager.swift */,
+				E53FDBEA13CC0E5CB3D4D0D1 /* AudioEngine.swift */,
+				FFB8E2E149F302DCBD056569 /* MIDIFileSupport.swift */,
+				ED72BD58F84841E16BCFFC72 /* NowPlayingManager.swift */,
+				2108E453CC1C0962604772DB /* SpectrumAnalyzer.swift */,
+				096DE4F1ED07D4301C003BC2 /* WaveformAnalyzer.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		5C3D75C9138D24EEEECCDC50 /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				3D497930F750354E56594C19 /* Melo-Bridging-Header.h */,
+				D7D91D1885F10CEF4ECFBCAA /* MeloFFmpegBridge.c */,
+				9AA68ECEEEFCCBBB39426271 /* MeloFFmpegBridge.h */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		5EE2248840F43A2E824E0E86 /* Deck */ = {
+			isa = PBXGroup;
+			children = (
+				FD51E86D6C633B0F1F67A6CB /* DeckControls.swift */,
+				E9E6DFEBB38160653C012208 /* DeckDisplay.swift */,
+				6187160A1A3AE97177A7754F /* DeckView.swift */,
+				A327DBE8F21236ADE8CF8147 /* SpectrumLight.swift */,
+				F4ECF5FDE99138C9CC498515 /* WaveformStrip.swift */,
+			);
+			path = Deck;
+			sourceTree = "<group>";
+		};
+		6818A965B7F092CFF5A0C61A = {
+			isa = PBXGroup;
+			children = (
+				A557D95E658F467C805CC13B /* Melo */,
+				DD53B813FF8DB59C151C1A2B /* MeloTests */,
+				6D6F91D7629861977CB63A23 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6D6F91D7629861977CB63A23 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				55E5D15508BC52CCA5ABC990 /* Melo.app */,
+				C6FDC4411149AB987BFD3201 /* MeloTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		73CFE6CB2FE5644C26A25367 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				D335014F759B494F1F5C2D07 /* CollectionsView.swift */,
+				A4725583B1BD9CFE76C57AF4 /* EqualizerView.swift */,
+				893316A04CA8D55D1D5264B9 /* MainPlayerView.swift */,
+				691C28790FCC213A1C805016 /* NavigationTabBar.swift */,
+				AEA7338267E678B104447A48 /* OptionsPopover.swift */,
+				FB82FA6526B7E3206779B515 /* PlaylistView.swift */,
+				5CE5B169B890B7E71B330E2D /* Theme.swift */,
+				D372BE457064FCF5F1A208A1 /* TrackInfoPopover.swift */,
+				AB4921D418E483CCFEAB6ED6 /* Components */,
+				5EE2248840F43A2E824E0E86 /* Deck */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		7D4570CCEFEAC05396CF8B49 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9FFE089F5F670C84DAF9EA07 /* MeloApp.swift */,
+				165B7BB074BEA440987FB848 /* WindowController.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A557D95E658F467C805CC13B /* Melo */ = {
+			isa = PBXGroup;
+			children = (
+				7D4570CCEFEAC05396CF8B49 /* App */,
+				202D0DA64522ACD2CEC4DCA7 /* Audio */,
+				5C3D75C9138D24EEEECCDC50 /* Bridge */,
+				CC0A95D84F4868D9118D918D /* Models */,
+				F241C550F7E7EEA4F6DF1273 /* Resources */,
+				73CFE6CB2FE5644C26A25367 /* UI */,
+			);
+			path = Melo;
+			sourceTree = "<group>";
+		};
+		AB4921D418E483CCFEAB6ED6 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F06DAFB365B745D49453C3F1 /* AnimatedEqBars.swift */,
+				1B51F5476233CAFDD67A45BB /* HoverTip.swift */,
+				D6DC6703BD617C19F3729C17 /* MarqueeText.swift */,
+				B99E2F8B739EF319265228D4 /* VolumeScrollOverlay.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		CC0A95D84F4868D9118D918D /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A22556A9FE6572D8E7675F84 /* EQPreset.swift */,
+				911119AB260E724A09E4AD06 /* PlayerStore.swift */,
+				962D75D938790EDF3FB2B072 /* PlaylistParser.swift */,
+				13C4AC03D30714B92CF78F15 /* SavedCollection.swift */,
+				C8CB52A84B7D4A211EF5E0D1 /* Track.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		DD53B813FF8DB59C151C1A2B /* MeloTests */ = {
+			isa = PBXGroup;
+			children = (
+				6E7034DE7920A32BF5940778 /* DeckTests.swift */,
+				424D75EF05880B382B70ED67 /* MeloCoreTests.swift */,
+			);
+			path = MeloTests;
+			sourceTree = "<group>";
+		};
+		F241C550F7E7EEA4F6DF1273 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7FD5C3D45D603CFE99474BC4 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		89CE386FF79590FB092DF9A6 /* MeloTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 61DD1EE54B3430C6BA72A796 /* Build configuration list for PBXNativeTarget "MeloTests" */;
+			buildPhases = (
+				C6A46C070CE5D81DB1553CA8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A3D012008C0585A9B7BD3CAE /* PBXTargetDependency */,
+			);
+			name = MeloTests;
+			packageProductDependencies = (
+			);
+			productName = MeloTests;
+			productReference = C6FDC4411149AB987BFD3201 /* MeloTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FD398EFC5F363FB5D71ACF52 /* Melo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5096BC23B89264C00820809 /* Build configuration list for PBXNativeTarget "Melo" */;
+			buildPhases = (
+				7B4978D4D2CD74F96ECEF4CC /* Sources */,
+				46E23BEB4DD6A2E0775DAD1B /* Resources */,
+				520D0992B09FA2A4D72C7ACF /* Frameworks */,
+				CC21D66F0FB2DFA12EF4332C /* Thin Sparkle to Apple silicon */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Melo;
+			packageProductDependencies = (
+				D021629EA4FE40BED52CCAE0 /* MaclovingKit */,
+			);
+			productName = Melo;
+			productReference = 55E5D15508BC52CCA5ABC990 /* Melo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		09BAA320A82F7CCE1ABC8C3D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					89CE386FF79590FB092DF9A6 = {
+						ProvisioningStyle = Manual;
+					};
+					FD398EFC5F363FB5D71ACF52 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 3AAA238F33C6AB13EBEFE547 /* Build configuration list for PBXProject "Melo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6818A965B7F092CFF5A0C61A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A87A02D4975483CF79C339E2 /* XCRemoteSwiftPackageReference "MaclovingKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6D6F91D7629861977CB63A23 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FD398EFC5F363FB5D71ACF52 /* Melo */,
+				89CE386FF79590FB092DF9A6 /* MeloTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		46E23BEB4DD6A2E0775DAD1B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E874C41FABF99F096186438 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CC21D66F0FB2DFA12EF4332C /* Thin Sparkle to Apple silicon */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Thin Sparkle to Apple silicon";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Melo is Apple silicon only, but Sparkle ships a Universal framework.\n# Strip x86_64 slices and re-sign innermost code first, preserving entitlements.\nset -euo pipefail\nFW=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework\"\n[ -d \"$FW\" ] || exit 0\nV=\"$FW/Versions/B\"\nfind \"$V\" -type f -perm +111 | while IFS= read -r f; do\n  if lipo -archs \"$f\" 2>/dev/null | grep -q x86_64; then\n    lipo -remove x86_64 \"$f\" -output \"$f\"\n  fi\ndone\nfor p in \"$V/XPCServices/Installer.xpc\" \"$V/XPCServices/Downloader.xpc\" \"$V/Autoupdate\" \"$V/Updater.app\" \"$FW\"; do\n  [ -e \"$p\" ] || continue\n  codesign --force --options runtime ${OTHER_CODE_SIGN_FLAGS:-} --preserve-metadata=entitlements,requirements,flags \\\n    --sign \"${EXPANDED_CODE_SIGN_IDENTITY:--}\" \"$p\"\ndone\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7B4978D4D2CD74F96ECEF4CC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A65FDBB44D4EC70B34FB6C73 /* AnimatedEqBars.swift in Sources */,
+				EDA7E874583C2DBAA482EC77 /* AudioDeviceManager.swift in Sources */,
+				A8DC75A628DEF19579533CBD /* AudioEngine.swift in Sources */,
+				3F61AFCA55BCE7111E9D359B /* CollectionsView.swift in Sources */,
+				C779994C1BEF41F523E048A7 /* DeckControls.swift in Sources */,
+				3C841C54099214B3E8ED88D0 /* DeckDisplay.swift in Sources */,
+				E9ABF8217971AC9CD6998762 /* DeckView.swift in Sources */,
+				717E618BB4D19CF0ABB8BCDF /* EQPreset.swift in Sources */,
+				544C9F0C5101CCEE24436598 /* EqualizerView.swift in Sources */,
+				CC424056C76DEB8AB8C113A1 /* HoverTip.swift in Sources */,
+				288DFD4AD9BA4F4FAA4069D5 /* MIDIFileSupport.swift in Sources */,
+				9819C2087FF448E372848222 /* MainPlayerView.swift in Sources */,
+				1CF98F402ABBF6B989312B27 /* MarqueeText.swift in Sources */,
+				BB8DC9234B98047F8A7BA837 /* MeloApp.swift in Sources */,
+				9D86E751757D25966C564D9B /* MeloFFmpegBridge.c in Sources */,
+				C2871E5C8DBACAA738A12DC6 /* NavigationTabBar.swift in Sources */,
+				D24CB7CBBE132ECE964BFA0C /* NowPlayingManager.swift in Sources */,
+				64F256E389148148CF8CBDD5 /* OptionsPopover.swift in Sources */,
+				DAB2E58F86865974877D8539 /* PlayerStore.swift in Sources */,
+				25CFDF73FE7C81D8E6C325D7 /* PlaylistParser.swift in Sources */,
+				17212F5F8F12CB0085C066C3 /* PlaylistView.swift in Sources */,
+				AD51AC87D83AA9799A9AECDD /* SavedCollection.swift in Sources */,
+				AC2899FCF2E1C6BCBFD6981B /* SpectrumAnalyzer.swift in Sources */,
+				86267C296BEF9E1A407CF7DA /* SpectrumLight.swift in Sources */,
+				3DA6FEF5B89778AB16D2B197 /* Theme.swift in Sources */,
+				146F8A28ABE6F58935EC8C93 /* Track.swift in Sources */,
+				CD567A2249E4D70D498BACC2 /* TrackInfoPopover.swift in Sources */,
+				7DDCF07A81345235EFE5BDD6 /* VolumeScrollOverlay.swift in Sources */,
+				54D13A5F6ACB01EF64FA18AB /* WaveformAnalyzer.swift in Sources */,
+				02A4DFD0913E5AAD1F08EEFB /* WaveformStrip.swift in Sources */,
+				29A8D2AC21CB6EF1E06A87E4 /* WindowController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C6A46C070CE5D81DB1553CA8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1D46F8B5F92C9721AF57929 /* DeckTests.swift in Sources */,
+				9424B3B984D7BB15DEF07B52 /* MeloCoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A3D012008C0585A9B7BD3CAE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FD398EFC5F363FB5D71ACF52 /* Melo */;
+			targetProxy = F670EBA0E265ED9985E653E6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3DB8233C64CDFC03FD4A4029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.4.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		5928D4E7E2BC6761E6451566 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Melo/Melo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/ffmpeg/include",
+					"$(SRCROOT)/Melo/Bridge",
+				);
+				INFOPLIST_FILE = Melo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/ffmpeg/lib",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lavformat",
+					"-lavcodec",
+					"-lswresample",
+					"-lavutil",
+					"-lz",
+					"-lbz2",
+					"-liconv",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreAudio,
+					"-framework",
+					AVFoundation,
+					"-framework",
+					MediaPlayer,
+					"-framework",
+					Accelerate,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.melo;
+				PRODUCT_MODULE_NAME = Melo;
+				PRODUCT_NAME = Melo;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "Melo/Bridge/Melo-Bridging-Header.h";
+			};
+			name = Release;
+		};
+		A0D2FA1025B4CE8683F6CC26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/ffmpeg/include",
+					"$(SRCROOT)/Melo/Bridge",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.melo.tests;
+				PRODUCT_NAME = MeloTests;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Melo.app/Contents/MacOS/Melo";
+			};
+			name = Release;
+		};
+		B077C2D27BAA5F2F0706A4C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.4.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		B11CB1F4B7B79F0711F1D851 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Melo/Melo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/ffmpeg/include",
+					"$(SRCROOT)/Melo/Bridge",
+				);
+				INFOPLIST_FILE = Melo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/ffmpeg/lib",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lavformat",
+					"-lavcodec",
+					"-lswresample",
+					"-lavutil",
+					"-lz",
+					"-lbz2",
+					"-liconv",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreAudio,
+					"-framework",
+					AVFoundation,
+					"-framework",
+					MediaPlayer,
+					"-framework",
+					Accelerate,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.melo;
+				PRODUCT_MODULE_NAME = Melo;
+				PRODUCT_NAME = Melo;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "Melo/Bridge/Melo-Bridging-Header.h";
+			};
+			name = Debug;
+		};
+		FBD796CFB31BCECD21129F40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/ffmpeg/include",
+					"$(SRCROOT)/Melo/Bridge",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.melo.tests;
+				PRODUCT_NAME = MeloTests;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Melo.app/Contents/MacOS/Melo";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3AAA238F33C6AB13EBEFE547 /* Build configuration list for PBXProject "Melo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3DB8233C64CDFC03FD4A4029 /* Debug */,
+				B077C2D27BAA5F2F0706A4C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		61DD1EE54B3430C6BA72A796 /* Build configuration list for PBXNativeTarget "MeloTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBD796CFB31BCECD21129F40 /* Debug */,
+				A0D2FA1025B4CE8683F6CC26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A5096BC23B89264C00820809 /* Build configuration list for PBXNativeTarget "Melo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B11CB1F4B7B79F0711F1D851 /* Debug */,
+				5928D4E7E2BC6761E6451566 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A87A02D4975483CF79C339E2 /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D021629EA4FE40BED52CCAE0 /* MaclovingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A87A02D4975483CF79C339E2 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
+			productName = MaclovingKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 09BAA320A82F7CCE1ABC8C3D /* Project object */;
+}

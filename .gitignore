@@ -1,0 +1,9 @@
+.build/
+build/
+Vendor/ffmpeg/
+.DS_Store
+*.xcuserdata
+Melo.xcodeproj/project.xcworkspace/xcuserdata/
+Melo.xcodeproj/xcuserdata/
+graphify-out/
+.serena/
