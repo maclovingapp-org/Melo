@@ -5,10 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-# 1. Ensure static FFmpeg libraries exist
-if [[ ! -f "Vendor/ffmpeg/lib/libavcodec.a" ]]; then
-    ./Scripts/build_ffmpeg.sh
-fi
+# 1. Ensure static FFmpeg libraries exist, in the version the script names
+./Scripts/build_ffmpeg.sh
 
 # 2. Ensure AppIcon asset catalog exists
 if [[ ! -f "Melo/Resources/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png" ]]; then

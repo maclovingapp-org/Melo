@@ -112,6 +112,10 @@ struct OptionsPopover: View {
                 popoverActionRow(icon: store.isAlwaysOnTop ? "pin.fill" : "pin", title: store.isAlwaysOnTop ? "Unpin Window" : "Float Always on Top") {
                     store.isAlwaysOnTop.toggle()
                 }
+                popoverActionRow(icon: "gearshape", title: "Settings…") {
+                    dismiss()
+                    MeloAppDelegate.shared?.openSettings()
+                }
             }
         }
         .padding(14)

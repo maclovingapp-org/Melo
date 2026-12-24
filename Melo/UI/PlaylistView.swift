@@ -88,7 +88,7 @@ struct PlaylistView: View {
             ScrollView(.vertical) {
                 LazyVStack(spacing: 1) {
                     ForEach(Array(store.filteredTracks.enumerated()), id: \.element.id) { idx, track in
-                        let originalIndex = store.tracks.firstIndex(where: { $0.id == track.id }) ?? idx
+                        let originalIndex = store.searchQuery.isEmpty ? idx : store.tracks.firstIndex(where: { $0.id == track.id }) ?? idx
                         TrackRowView(
                             track: track,
                             displayNumber: originalIndex + 1,
@@ -96,7 +96,6 @@ struct PlaylistView: View {
                             isSelected: track.id == store.selectedTrackID,
                             isHovered: track.id == hoveredTrackID,
                             isPlaying: store.isPlaying,
-                            audioLevels: store.audioLevels,
                             reduceMotion: reduceMotion,
                             activeRowNamespace: activeRowNamespace,
                             onSelect: { store.selectedTrackID = track.id },
@@ -265,6 +264,16 @@ struct PlaylistView: View {
     }
 }
 
+/// Only this view follows the sound levels. Read in the list, they made every row draw again 30 times a second.
+private struct LiveEqBars: View {
+    @Environment(PlayerStore.self) private var store
+    let isPlaying: Bool
+
+    var body: some View {
+        AnimatedEqBars(isPlaying: isPlaying, levels: store.audioLevels, color: MeloTheme.playOnLight)
+    }
+}
+
 // MARK: - Track Row
 
 private struct TrackRowView: View {
@@ -274,7 +283,6 @@ private struct TrackRowView: View {
     let isSelected: Bool
     let isHovered: Bool
     let isPlaying: Bool
-    let audioLevels: AudioMeterLevels
     let reduceMotion: Bool
     let activeRowNamespace: Namespace.ID
     let onSelect: () -> Void
@@ -303,7 +311,7 @@ private struct TrackRowView: View {
             // Left column: live audio-reactive EQ bars / hover play trigger / track index
             ZStack {
                 if isActive {
-                    AnimatedEqBars(isPlaying: isPlaying, levels: audioLevels, color: MeloTheme.playOnLight)
+                    LiveEqBars(isPlaying: isPlaying)
                         .transition(reduceMotion ? .opacity : .scale(scale: 0.7).combined(with: .opacity))
                 } else if isHovered {
                     Button(action: onPlay) {

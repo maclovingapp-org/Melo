@@ -50,6 +50,11 @@ static bool has_mp3pro_signature(const uint8_t *buf, int size) {
     return false;
 }
 
+/// The length in seconds, or 0 when the file names an impossible one (over three years).
+static double sane_duration(double seconds) {
+    return (isfinite(seconds) && seconds > 0.0 && seconds < 1e8) ? seconds : 0.0;
+}
+
 static const char *lookup_tag(AVFormatContext *fmt, AVStream *stream, const char *key) {
     AVDictionaryEntry *entry = NULL;
     if (fmt && fmt->metadata) {
@@ -233,19 +238,40 @@ bool melo_has_decoder(const char *codec_name) {
     return avcodec_find_decoder_by_name(codec_name) != NULL;
 }
 
+/// Opens a local file and finds its streams. Returns 0, or an FFmpeg error with `*fmt` NULL.
+static int open_local_file(AVFormatContext **fmt, const char *path) {
+    *fmt = NULL;
+    // Only files on this Mac, whatever the path looks like and whatever the file points to.
+    size_t size = strlen(path) + sizeof("file:");
+    char *url = (char *)malloc(size);
+    if (!url) return AVERROR(ENOMEM);
+    snprintf(url, size, "file:%s", path);
+    AVDictionary *options = NULL;
+    av_dict_set(&options, "protocol_whitelist", "file", 0);
+    int ret = avformat_open_input(fmt, url, NULL, &options);
+    av_dict_free(&options);
+    free(url);
+    if (ret < 0) return ret;
+
+    // Melo has no picture decoders. FFmpeg would read megabytes looking for the size of a cover, so give it one.
+    for (unsigned int i = 0; i < (*fmt)->nb_streams; i++) {
+        AVStream *stream = (*fmt)->streams[i];
+        if ((stream->disposition & AV_DISPOSITION_ATTACHED_PIC) && stream->codecpar->width <= 0) {
+            stream->codecpar->width = 1;
+            stream->codecpar->height = 1;
+        }
+    }
+    ret = avformat_find_stream_info(*fmt, NULL);
+    if (ret < 0) avformat_close_input(fmt);
+    return ret;
+}
+
 bool melo_probe_file(const char *path, MeloAudioMetadata *out_meta) {
     if (!path || !out_meta) return false;
     memset(out_meta, 0, sizeof(MeloAudioMetadata));
 
     AVFormatContext *fmt = NULL;
-    if (avformat_open_input(&fmt, path, NULL, NULL) < 0) {
-        return false;
-    }
-
-    if (avformat_find_stream_info(fmt, NULL) < 0) {
-        avformat_close_input(&fmt);
-        return false;
-    }
+    if (open_local_file(&fmt, path) < 0) return false;
 
     int stream_idx = av_find_best_stream(fmt, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
     if (stream_idx < 0) {
@@ -301,7 +327,7 @@ bool melo_probe_file(const char *path, MeloAudioMetadata *out_meta) {
     } else if (fmt->duration != AV_NOPTS_VALUE && fmt->duration > 0) {
         duration = (double)fmt->duration / (double)AV_TIME_BASE;
     }
-    out_meta->duration_seconds = (duration > 0.0 && isfinite(duration)) ? duration : 0.0;
+    out_meta->duration_seconds = sane_duration(duration);
 
     // Technical parameters
     int64_t bitrate = par->bit_rate > 0 ? par->bit_rate : fmt->bit_rate;
@@ -350,13 +376,7 @@ bool melo_extract_artwork(const char *path, MeloArtwork *out_artwork) {
     out_artwork->size = 0;
 
     AVFormatContext *fmt = NULL;
-    if (avformat_open_input(&fmt, path, NULL, NULL) < 0) {
-        return false;
-    }
-    if (avformat_find_stream_info(fmt, NULL) < 0) {
-        avformat_close_input(&fmt);
-        return false;
-    }
+    if (open_local_file(&fmt, path) < 0) return false;
 
     bool found = false;
     for (unsigned int i = 0; i < fmt->nb_streams; i++) {
@@ -457,14 +477,7 @@ MeloDecoder *melo_decoder_open(const char *path,
     dec->stream_idx = -1;
     dec->target_sample_rate = target_sample_rate;
 
-    int ret = avformat_open_input(&dec->fmt, path, NULL, NULL);
-    if (ret < 0) {
-        if (err_buf && err_buf_size > 0) av_strerror(ret, err_buf, err_buf_size);
-        melo_decoder_close(dec);
-        return NULL;
-    }
-
-    ret = avformat_find_stream_info(dec->fmt, NULL);
+    int ret = open_local_file(&dec->fmt, path);
     if (ret < 0) {
         if (err_buf && err_buf_size > 0) av_strerror(ret, err_buf, err_buf_size);
         melo_decoder_close(dec);
@@ -559,7 +572,7 @@ MeloDecoder *melo_decoder_open(const char *path,
     } else if (dec->fmt->duration != AV_NOPTS_VALUE && dec->fmt->duration > 0) {
         duration = (double)dec->fmt->duration / (double)AV_TIME_BASE;
     }
-    dec->duration_seconds = (duration > 0.0 && isfinite(duration)) ? duration : 0.0;
+    dec->duration_seconds = sane_duration(duration);
 
     if (!ensure_residual_capacity(dec, 32768)) {
         safe_copy_str(err_buf, err_buf_size, "Failed to allocate PCM buffer");
@@ -582,13 +595,27 @@ void melo_decoder_close(MeloDecoder *dec) {
     free(dec);
 }
 
+/// Full scale is 1. Float files can go a little over that, but damaged ones hold values that aren't numbers, and one of
+/// those would silence the equalizer's filters for good.
+static void clean_samples(float *samples, int count) {
+    const float loudest = 8.0f;
+    for (int i = 0; i < count; i++) {
+        if (!(fabsf(samples[i]) <= loudest)) {
+            samples[i] = isnan(samples[i]) ? 0.0f : copysignf(loudest, samples[i]);
+        }
+    }
+}
+
 static bool append_resampled_frame(MeloDecoder *dec, const AVFrame *frame) {
+    // The stream changed to a format that can't be converted: skip its frames.
+    if (!dec->swr || !swr_is_initialized(dec->swr)) return true;
+
     int in_samples = frame ? frame->nb_samples : 0;
-    int64_t delay = swr_get_delay(dec->swr, dec->codec_ctx->sample_rate > 0 ? dec->codec_ctx->sample_rate : 44100);
-    int64_t out_est = av_rescale_rnd(delay + in_samples,
-                                     dec->target_sample_rate,
-                                     dec->codec_ctx->sample_rate > 0 ? dec->codec_ctx->sample_rate : 44100,
-                                     AV_ROUND_UP) + 64;
+    int in_rate = dec->swr_in_rate > 0 ? dec->swr_in_rate : 44100;
+    int64_t delay = swr_get_delay(dec->swr, in_rate);
+    int64_t out_est = av_rescale_rnd(delay + in_samples, dec->target_sample_rate, in_rate, AV_ROUND_UP) + 64;
+    // One frame of a damaged file can claim hours of sound.
+    if (out_est <= 0 || out_est > (1 << 24)) return false;
 
     compact_residual(dec);
     if (!ensure_residual_capacity(dec, dec->buf_count + (int32_t)out_est)) {
@@ -603,6 +630,8 @@ static bool append_resampled_frame(MeloDecoder *dec, const AVFrame *frame) {
     const uint8_t **in_planes = frame ? (const uint8_t **)frame->extended_data : NULL;
     int converted = swr_convert(dec->swr, out_planes, (int)out_est, in_planes, in_samples);
     if (converted > 0) {
+        clean_samples((float *)out_planes[0], converted);
+        clean_samples((float *)out_planes[1], converted);
         dec->buf_count += converted;
     }
     return converted >= 0;
@@ -703,7 +732,7 @@ bool melo_decoder_seek(MeloDecoder *dec, double seconds, double *out_actual_seco
     if (!dec || !dec->fmt || !dec->codec_ctx) return false;
 
     double clamped = seconds;
-    if (clamped < 0.0) clamped = 0.0;
+    if (!(clamped > 0.0)) clamped = 0.0;
     if (dec->duration_seconds > 0.0 && clamped > dec->duration_seconds) {
         clamped = dec->duration_seconds;
     }
@@ -723,7 +752,7 @@ bool melo_decoder_seek(MeloDecoder *dec, double seconds, double *out_actual_seco
     }
 
     avcodec_flush_buffers(dec->codec_ctx);
-    swr_init(dec->swr); // resets internal resampler FIFO cleanly
+    if (dec->swr) swr_init(dec->swr); // resets internal resampler FIFO cleanly
 
     dec->buf_read_pos = 0;
     dec->buf_count = 0;

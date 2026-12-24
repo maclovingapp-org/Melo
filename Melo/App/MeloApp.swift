@@ -56,9 +56,21 @@ final class MeloAppDelegate: NSObject, NSApplicationDelegate {
         store.importURLs(urls, replaceQueue: false, autoPlay: true)
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        store.saveBeforeQuitting()
+    }
+
+    /// The player window isn't a SwiftUI scene, so it opens Settings through the app menu.
+    func openSettings() {
+        guard let menu = NSApp.mainMenu?.items.first?.submenu,
+              let index = menu.items.firstIndex(where: { $0.keyEquivalent == "," }) else { return }
+        menu.performActionForItem(at: index)
+    }
+
     private func installKeyboardMonitor() {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self else { return event }
+            // Settings, About and popovers keep their own keys
+            guard let self, event.window is MeloWindow else { return event }
             let store = self.store
             // Never intercept plain keys while user is typing in Search or a dialog text field
             if let responder = event.window?.firstResponder, responder is NSTextView {
@@ -73,7 +85,7 @@ final class MeloAppDelegate: NSObject, NSApplicationDelegate {
                 return event
             }
 
-            let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
             guard mods.isEmpty else { return event }
 
             switch event.keyCode {
@@ -103,7 +115,8 @@ final class MeloAppDelegate: NSObject, NSApplicationDelegate {
                     return nil
                 }
             case 36, 76: // Return / Enter -> Play selected track
-                if let selID = store.selectedTrackID,
+                if store.activeTab == .playlist, !store.isMiniMode,
+                   let selID = store.selectedTrackID,
                    let track = store.tracks.first(where: { $0.id == selID }) {
                     withAnimation(MeloMotion.snappy) {
                         store.playTrack(track)
@@ -111,7 +124,7 @@ final class MeloAppDelegate: NSObject, NSApplicationDelegate {
                     return nil
                 }
             case 51, 117: // Delete / Forward Delete -> Remove selected track
-                if store.activeTab == .playlist,
+                if store.activeTab == .playlist, !store.isMiniMode,
                    let selID = store.selectedTrackID,
                    let track = store.tracks.first(where: { $0.id == selID }) {
                     withAnimation(MeloMotion.snappy) {
@@ -141,11 +154,18 @@ struct MeloApp: App {
 
     private var store: PlayerStore { appDelegate.store }
 
+    private func showTab(_ tab: PlayerTab) {
+        withAnimation(MeloMotion.tabGlide) {
+            store.isMiniMode = false
+            store.activeTab = tab
+        }
+    }
+
     var body: some Scene {
         // Pure borderless MeloWindow is presented by MeloAppDelegate;
-        // Settings scene keeps SwiftUI menu bar commands cleanly active with zero extra default window.
         Settings {
-            EmptyView()
+            SettingsView(updates: appDelegate.macloving.updates)
+                .environment(store)
         }
         .commands {
             // Official Macloving shared About window + Sparkle Check for Updates
@@ -285,17 +305,17 @@ struct MeloApp: App {
                 Divider()
 
                 Button("Playlist") {
-                    withAnimation(MeloMotion.tabGlide) { store.activeTab = .playlist }
+                    showTab(.playlist)
                 }
                 .keyboardShortcut("1", modifiers: .command)
 
                 Button("Collections") {
-                    withAnimation(MeloMotion.tabGlide) { store.activeTab = .collections }
+                    showTab(.collections)
                 }
                 .keyboardShortcut("2", modifiers: .command)
 
                 Button("Equalizer") {
-                    withAnimation(MeloMotion.tabGlide) { store.activeTab = .equalizer }
+                    showTab(.equalizer)
                 }
                 .keyboardShortcut("3", modifiers: .command)
             }

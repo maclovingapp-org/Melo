@@ -42,9 +42,9 @@ enum MeloTheme {
     // Dimensions: same compact footprint as before the redesign
     static let compactWidth: CGFloat = 348
     static let widthRange: ClosedRange<CGFloat> = 320...480
-    static let expandedHeight: CGFloat = 600
-    static let expandedHeightRange: ClosedRange<CGFloat> = 400...1100
-    static let miniHeight: CGFloat = 199
+    static let expandedHeight: CGFloat = 624
+    static let expandedHeightRange: ClosedRange<CGFloat> = 424...1100
+    static let miniHeight: CGFloat = 223
     static let inset: CGFloat = 6
     static let cornerRadius: CGFloat = 18
     /// Concentric with the window corner.
@@ -56,7 +56,7 @@ enum MeloFont {
         .system(size: size, weight: weight, design: .monospaced)
     }
 
-    static let counter = mono(19, .light)
+    static let counter = mono(23, .light)
     static let legend = mono(11, .semibold)
     static let rowTitle = Font.system(size: 13, weight: .medium)
     static let rowTitleActive = Font.system(size: 13, weight: .semibold)

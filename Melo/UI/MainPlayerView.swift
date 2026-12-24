@@ -216,15 +216,16 @@ struct MainPlayerView: View {
         guard !providers.isEmpty else { return false }
         let group = DispatchGroup()
         let lock = NSLock()
-        var urls: [URL] = []
+        // Files load in any order, so remember where each one belongs
+        var loaded: [Int: URL] = [:]
 
-        for provider in providers {
+        for (index, provider) in providers.enumerated() {
             if provider.canLoadObject(ofClass: URL.self) {
                 group.enter()
                 _ = provider.loadObject(ofClass: URL.self) { url, _ in
                     if let url {
                         lock.lock()
-                        urls.append(url)
+                        loaded[index] = url
                         lock.unlock()
                     }
                     group.leave()
@@ -233,6 +234,7 @@ struct MainPlayerView: View {
         }
 
         group.notify(queue: .main) {
+            let urls = loaded.sorted { $0.key < $1.key }.map(\.value)
             if !urls.isEmpty {
                 store.importURLs(urls, replaceQueue: false, autoPlay: store.tracks.isEmpty)
             }

@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.5.1] - 2026-12-24
+
+- The audio engine has its latest security fixes, and code for formats Melo doesn't play is gone.
+- Cover art can no longer crash Melo.
+- Your collections are kept if their file can't be read.
+- MIDI files play from their first note.
+- Melo lets your sound device rest when nothing plays, and long lists take less work to draw.
+
+## [1.5.0] - 2026-12-23
+
+- The display at the top is another 25% taller, with larger artwork, title and time. The window is a little taller to make room.
+- New Settings window (⌘,), which used to be empty. It covers the window, time display, updates, sound, queue and default player.
+- New "Open All with Melo" button in Settings makes Melo the default app for the files it plays. You can also pick only audio or only video files, and go back to your previous apps.
+- Fixed: Play did nothing after the queue had finished.
+- Fixed: with Shuffle and Repeat All, the last track of a round played twice in a row. Play Next now also works while shuffling.
+- Fixed: the arrow keys and Forward Delete did nothing in the player window.
+- Fixed: a missing file in the queue stopped playback instead of being skipped.
+- Fixed: undoing a removed track made the music jump back.
+- Fixed: tracks on a disconnected drive were removed from the queue.
+- Fixed: changing headphones or speakers could restart the track, and Melo stopped following the system output after you had picked a device.
+- Fixed: a change made just before quitting could be lost, and dropped files could land in the wrong order.
+
 ## [1.4.0] - 2026-12-23
 
 - The display at the top is 25% taller, with larger artwork and text.

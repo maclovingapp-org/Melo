@@ -82,7 +82,9 @@ enum PlaylistParser {
 
     /// Parses M3U, M3U8, PLS, XSPF, ASX, WPL, or CUE playlist files into resolved local file URLs.
     nonisolated static func parsePlaylistFile(_ url: URL) -> [URL] {
-        guard let content = (try? String(contentsOf: url, encoding: .utf8))
+        // Real playlists are far smaller.
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        guard size < 32_000_000, let content = (try? String(contentsOf: url, encoding: .utf8))
             ?? (try? String(contentsOf: url, encoding: .isoLatin1)) else {
             return []
         }
@@ -136,7 +138,7 @@ enum PlaylistParser {
     }
 
     nonisolated private static func parseXSPF(content: String, baseDir: URL) -> [URL] {
-        if let doc = try? XMLDocument(xmlString: content, options: []),
+        if let doc = try? XMLDocument(xmlString: content, options: [.nodeLoadExternalEntitiesNever]),
            let nodes = try? doc.nodes(forXPath: "//*[local-name()='location']") {
             var urls: [URL] = []
             for node in nodes {
@@ -274,12 +276,18 @@ enum PlaylistParser {
         return nil
     }
 
+    /// "Artist - Title" on one line: a line break in a tag would start another entry.
+    private static func displayName(_ track: Track) -> String {
+        (track.artist.isEmpty ? track.title : "\(track.artist) - \(track.title)")
+            .components(separatedBy: .newlines).joined(separator: " ")
+    }
+
     /// Exports tracks to UTF-8 M3U8 playlist format.
     static func exportM3U8(tracks: [Track], to destinationURL: URL) throws {
         var lines: [String] = ["#EXTM3U"]
         for track in tracks {
             let secs = Int(track.duration.rounded())
-            let display = track.artist.isEmpty ? track.title : "\(track.artist) - \(track.title)"
+            let display = displayName(track)
             lines.append("#EXTINF:\(secs),\(display)")
             lines.append(track.url.path)
         }
@@ -292,7 +300,7 @@ enum PlaylistParser {
         var lines: [String] = ["[playlist]"]
         for (idx, track) in tracks.enumerated() {
             let n = idx + 1
-            let display = track.artist.isEmpty ? track.title : "\(track.artist) - \(track.title)"
+            let display = displayName(track)
             lines.append("File\(n)=\(track.url.path)")
             lines.append("Title\(n)=\(display)")
             lines.append("Length\(n)=\(Int(track.duration.rounded()))")

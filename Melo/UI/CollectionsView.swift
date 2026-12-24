@@ -336,12 +336,7 @@ struct CollectionsView: View {
     }
 
     private func firstArtwork(in collection: SavedCollection) -> NSImage? {
-        for track in collection.tracks where track.hasArtwork {
-            if let img = store.artwork(for: track.url) {
-                return img
-            }
-        }
-        return nil
+        store.artwork(forFirstOf: collection.tracks)
     }
 
     // MARK: - Dialogs

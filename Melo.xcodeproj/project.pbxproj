@@ -18,6 +18,7 @@
 		3DA6FEF5B89778AB16D2B197 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE5B169B890B7E71B330E2D /* Theme.swift */; };
 		3F61AFCA55BCE7111E9D359B /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D335014F759B494F1F5C2D07 /* CollectionsView.swift */; };
 		4E874C41FABF99F096186438 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FD5C3D45D603CFE99474BC4 /* Assets.xcassets */; };
+		52F08F43428FEA0801730FE6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BBAFCF1F9D4F1922507057 /* SettingsView.swift */; };
 		544C9F0C5101CCEE24436598 /* EqualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4725583B1BD9CFE76C57AF4 /* EqualizerView.swift */; };
 		54D13A5F6ACB01EF64FA18AB /* WaveformAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 096DE4F1ED07D4301C003BC2 /* WaveformAnalyzer.swift */; };
 		64F256E389148148CF8CBDD5 /* OptionsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA7338267E678B104447A48 /* OptionsPopover.swift */; };
@@ -27,11 +28,13 @@
 		9424B3B984D7BB15DEF07B52 /* MeloCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424D75EF05880B382B70ED67 /* MeloCoreTests.swift */; };
 		9819C2087FF448E372848222 /* MainPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893316A04CA8D55D1D5264B9 /* MainPlayerView.swift */; };
 		9D86E751757D25966C564D9B /* MeloFFmpegBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = D7D91D1885F10CEF4ECFBCAA /* MeloFFmpegBridge.c */; };
+		A03D2104573B89692E66CBBA /* StressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1734631FF621108BC495BC /* StressTests.swift */; };
 		A1D4CFA1EF1B865839517CF6 /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = D021629EA4FE40BED52CCAE0 /* MaclovingKit */; };
 		A65FDBB44D4EC70B34FB6C73 /* AnimatedEqBars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06DAFB365B745D49453C3F1 /* AnimatedEqBars.swift */; };
 		A8DC75A628DEF19579533CBD /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E53FDBEA13CC0E5CB3D4D0D1 /* AudioEngine.swift */; };
 		AC2899FCF2E1C6BCBFD6981B /* SpectrumAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2108E453CC1C0962604772DB /* SpectrumAnalyzer.swift */; };
 		AD51AC87D83AA9799A9AECDD /* SavedCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C4AC03D30714B92CF78F15 /* SavedCollection.swift */; };
+		B95068AFA5AF330AB8A50111 /* PlayerBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C51145A0F7F1AC30EA8DC9 /* PlayerBehaviorTests.swift */; };
 		BB8DC9234B98047F8A7BA837 /* MeloApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FFE089F5F670C84DAF9EA07 /* MeloApp.swift */; };
 		C1D46F8B5F92C9721AF57929 /* DeckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7034DE7920A32BF5940778 /* DeckTests.swift */; };
 		C2871E5C8DBACAA738A12DC6 /* NavigationTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691C28790FCC213A1C805016 /* NavigationTabBar.swift */; };
@@ -40,7 +43,9 @@
 		CD567A2249E4D70D498BACC2 /* TrackInfoPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = D372BE457064FCF5F1A208A1 /* TrackInfoPopover.swift */; };
 		D24CB7CBBE132ECE964BFA0C /* NowPlayingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED72BD58F84841E16BCFFC72 /* NowPlayingManager.swift */; };
 		DAB2E58F86865974877D8539 /* PlayerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 911119AB260E724A09E4AD06 /* PlayerStore.swift */; };
+		DE4F92E35F36B29790396F41 /* DefaultPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7423EC21F1BAFFA46C39CE6A /* DefaultPlayer.swift */; };
 		E9ABF8217971AC9CD6998762 /* DeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6187160A1A3AE97177A7754F /* DeckView.swift */; };
+		EA27EEF64914B507B0D8FCC5 /* ListPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E6ADEF9CC5AB992EB5537A0 /* ListPerformanceTests.swift */; };
 		EDA7E874583C2DBAA482EC77 /* AudioDeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 339D677A914309DA70927F44 /* AudioDeviceManager.swift */; };
 /* End PBXBuildFile section */
 
@@ -55,10 +60,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		00BBAFCF1F9D4F1922507057 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		096DE4F1ED07D4301C003BC2 /* WaveformAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformAnalyzer.swift; sourceTree = "<group>"; };
 		13C4AC03D30714B92CF78F15 /* SavedCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedCollection.swift; sourceTree = "<group>"; };
 		165B7BB074BEA440987FB848 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
 		1B51F5476233CAFDD67A45BB /* HoverTip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTip.swift; sourceTree = "<group>"; };
+		1E6ADEF9CC5AB992EB5537A0 /* ListPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListPerformanceTests.swift; sourceTree = "<group>"; };
 		2108E453CC1C0962604772DB /* SpectrumAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumAnalyzer.swift; sourceTree = "<group>"; };
 		339D677A914309DA70927F44 /* AudioDeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDeviceManager.swift; sourceTree = "<group>"; };
 		3D497930F750354E56594C19 /* Melo-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Melo-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -68,7 +75,9 @@
 		6187160A1A3AE97177A7754F /* DeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckView.swift; sourceTree = "<group>"; };
 		691C28790FCC213A1C805016 /* NavigationTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTabBar.swift; sourceTree = "<group>"; };
 		6E7034DE7920A32BF5940778 /* DeckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckTests.swift; sourceTree = "<group>"; };
+		7423EC21F1BAFFA46C39CE6A /* DefaultPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultPlayer.swift; sourceTree = "<group>"; };
 		7FD5C3D45D603CFE99474BC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		81C51145A0F7F1AC30EA8DC9 /* PlayerBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBehaviorTests.swift; sourceTree = "<group>"; };
 		893316A04CA8D55D1D5264B9 /* MainPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPlayerView.swift; sourceTree = "<group>"; };
 		911119AB260E724A09E4AD06 /* PlayerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerStore.swift; sourceTree = "<group>"; };
 		962D75D938790EDF3FB2B072 /* PlaylistParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistParser.swift; sourceTree = "<group>"; };
@@ -79,6 +88,7 @@
 		A4725583B1BD9CFE76C57AF4 /* EqualizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqualizerView.swift; sourceTree = "<group>"; };
 		AEA7338267E678B104447A48 /* OptionsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsPopover.swift; sourceTree = "<group>"; };
 		B99E2F8B739EF319265228D4 /* VolumeScrollOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeScrollOverlay.swift; sourceTree = "<group>"; };
+		BD1734631FF621108BC495BC /* StressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StressTests.swift; sourceTree = "<group>"; };
 		C6FDC4411149AB987BFD3201 /* MeloTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8CB52A84B7D4A211EF5E0D1 /* Track.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
 		D335014F759B494F1F5C2D07 /* CollectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsView.swift; sourceTree = "<group>"; };
@@ -169,6 +179,7 @@
 				691C28790FCC213A1C805016 /* NavigationTabBar.swift */,
 				AEA7338267E678B104447A48 /* OptionsPopover.swift */,
 				FB82FA6526B7E3206779B515 /* PlaylistView.swift */,
+				00BBAFCF1F9D4F1922507057 /* SettingsView.swift */,
 				5CE5B169B890B7E71B330E2D /* Theme.swift */,
 				D372BE457064FCF5F1A208A1 /* TrackInfoPopover.swift */,
 				AB4921D418E483CCFEAB6ED6 /* Components */,
@@ -213,6 +224,7 @@
 		CC0A95D84F4868D9118D918D /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				7423EC21F1BAFFA46C39CE6A /* DefaultPlayer.swift */,
 				A22556A9FE6572D8E7675F84 /* EQPreset.swift */,
 				911119AB260E724A09E4AD06 /* PlayerStore.swift */,
 				962D75D938790EDF3FB2B072 /* PlaylistParser.swift */,
@@ -226,7 +238,10 @@
 			isa = PBXGroup;
 			children = (
 				6E7034DE7920A32BF5940778 /* DeckTests.swift */,
+				1E6ADEF9CC5AB992EB5537A0 /* ListPerformanceTests.swift */,
 				424D75EF05880B382B70ED67 /* MeloCoreTests.swift */,
+				81C51145A0F7F1AC30EA8DC9 /* PlayerBehaviorTests.swift */,
+				BD1734631FF621108BC495BC /* StressTests.swift */,
 			);
 			path = MeloTests;
 			sourceTree = "<group>";
@@ -309,6 +324,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A87A02D4975483CF79C339E2 /* XCRemoteSwiftPackageReference "MaclovingKit" */,
+				6DAE3419423354AC3194EA9B /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6D6F91D7629861977CB63A23 /* Products */;
@@ -342,6 +358,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/Sparkle.framework",
 			);
 			name = "Thin Sparkle to Apple silicon";
 			outputFileListPaths = (
@@ -366,6 +383,7 @@
 				C779994C1BEF41F523E048A7 /* DeckControls.swift in Sources */,
 				3C841C54099214B3E8ED88D0 /* DeckDisplay.swift in Sources */,
 				E9ABF8217971AC9CD6998762 /* DeckView.swift in Sources */,
+				DE4F92E35F36B29790396F41 /* DefaultPlayer.swift in Sources */,
 				717E618BB4D19CF0ABB8BCDF /* EQPreset.swift in Sources */,
 				544C9F0C5101CCEE24436598 /* EqualizerView.swift in Sources */,
 				CC424056C76DEB8AB8C113A1 /* HoverTip.swift in Sources */,
@@ -381,6 +399,7 @@
 				25CFDF73FE7C81D8E6C325D7 /* PlaylistParser.swift in Sources */,
 				17212F5F8F12CB0085C066C3 /* PlaylistView.swift in Sources */,
 				AD51AC87D83AA9799A9AECDD /* SavedCollection.swift in Sources */,
+				52F08F43428FEA0801730FE6 /* SettingsView.swift in Sources */,
 				AC2899FCF2E1C6BCBFD6981B /* SpectrumAnalyzer.swift in Sources */,
 				86267C296BEF9E1A407CF7DA /* SpectrumLight.swift in Sources */,
 				3DA6FEF5B89778AB16D2B197 /* Theme.swift in Sources */,
@@ -398,7 +417,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				C1D46F8B5F92C9721AF57929 /* DeckTests.swift in Sources */,
+				EA27EEF64914B507B0D8FCC5 /* ListPerformanceTests.swift in Sources */,
 				9424B3B984D7BB15DEF07B52 /* MeloCoreTests.swift in Sources */,
+				B95068AFA5AF330AB8A50111 /* PlayerBehaviorTests.swift in Sources */,
+				A03D2104573B89692E66CBBA /* StressTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -473,7 +495,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.5.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -613,7 +635,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.5.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -732,6 +754,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		6DAE3419423354AC3194EA9B /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.1;
+			};
+		};
 		A87A02D4975483CF79C339E2 /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";

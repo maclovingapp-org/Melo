@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Compact player deck: display with a spectrum backlight, waveform strip, transport keys.
-/// Follows the window width (320-480 pt) at a fixed 199 pt height.
+/// Follows the window width (320-480 pt) at a fixed 223 pt height.
 struct DeckView: View {
     @Environment(PlayerStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -11,7 +11,7 @@ struct DeckView: View {
     var body: some View {
         VStack(spacing: MeloTheme.inset) {
             displayWell
-                .frame(height: 95)
+                .frame(height: 119)
             WaveformStrip()
                 .frame(height: 34)
             transportRow

@@ -14,7 +14,8 @@ final class NowPlayingManager {
     private var isConfigured = false
 
     func configure() {
-        guard !isConfigured else { return }
+        // Unit tests leave the Mac's media keys and Now Playing alone.
+        guard !isConfigured, !MeloRuntime.isRunningTests else { return }
         isConfigured = true
 
         let commandCenter = MPRemoteCommandCenter.shared()
@@ -60,7 +61,14 @@ final class NowPlayingManager {
         }
     }
 
+    /// The system asks for the picture on its own threads. Made in a main-actor method, the closure would belong to the
+    /// main actor, and Swift stops the app when it runs anywhere else.
+    nonisolated static func artwork(_ image: NSImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+    }
+
     func update(track: Track?, artwork: NSImage?, currentTime: TimeInterval, isPlaying: Bool) {
+        guard !MeloRuntime.isRunningTests else { return }
         let center = MPNowPlayingInfoCenter.default()
         guard let track else {
             center.nowPlayingInfo = nil
@@ -83,9 +91,7 @@ final class NowPlayingManager {
             info[MPMediaItemPropertyAlbumTitle] = track.album
         }
         if let artwork {
-            let size = artwork.size
-            let mpArt = MPMediaItemArtwork(boundsSize: size) { _ in artwork }
-            info[MPMediaItemPropertyArtwork] = mpArt
+            info[MPMediaItemPropertyArtwork] = Self.artwork(artwork)
         }
 
         center.nowPlayingInfo = info

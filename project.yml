@@ -11,6 +11,10 @@ packages:
   MaclovingKit:
     url: https://github.com/maclovingapp-org/macloving-kit
     from: 1.0.0
+  # Comes with MaclovingKit; named here for the oldest version that's allowed.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.11.1
 
 settings:
   base:
@@ -24,7 +28,7 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
-    MARKETING_VERSION: "1.4.0"
+    MARKETING_VERSION: "1.5.1"
     CURRENT_PROJECT_VERSION: "1"
     DEAD_CODE_STRIPPING: YES
 
@@ -84,6 +88,9 @@ targets:
     postBuildScripts:
       - name: Thin Sparkle to Apple silicon
         basedOnDependencyAnalysis: false
+        # Makes Xcode copy the framework first. Without it the order was left to chance.
+        inputFiles:
+          - "$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/Sparkle.framework"
         script: |
           # Melo is Apple silicon only, but Sparkle ships a Universal framework.
           # Strip x86_64 slices and re-sign innermost code first, preserving entitlements.

@@ -91,7 +91,8 @@ enum MIDIFileSupport {
             title: finalTitle,
             artist: meta.artist,
             album: "",
-            duration: max(0, seconds),
+            // A damaged tempo gives an endless length, which can't be saved.
+            duration: seconds.isFinite && seconds < 1e8 ? max(0, seconds) : 0,
             codecName: "MIDI",
             bitrateKbps: 0,
             bitDepth: 0,

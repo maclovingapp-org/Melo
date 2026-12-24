@@ -17,6 +17,9 @@ final class AudioDeviceManager {
 
     var onDeviceSelected: ((AudioDeviceID?) -> Void)?
 
+    private var defaultDeviceID: AudioDeviceID?
+    /// Choosing a device stops the audio engine from following the system default by itself.
+    private var hasPinnedDevice = false
     private var listenerBlock: AudioObjectPropertyListenerBlock?
 
     init() {
@@ -30,6 +33,7 @@ final class AudioDeviceManager {
 
     func selectDevice(_ deviceID: AudioDeviceID?) {
         selectedDeviceID = deviceID
+        if deviceID != nil { hasPinnedDevice = true }
         onDeviceSelected?(deviceID)
     }
 
@@ -65,7 +69,10 @@ final class AudioDeviceManager {
         if let selected = selectedDeviceID, !outputs.contains(where: { $0.id == selected }) {
             selectedDeviceID = nil
             onDeviceSelected?(nil)
+        } else if selectedDeviceID == nil, hasPinnedDevice, defaultDeviceID != defaultID {
+            onDeviceSelected?(nil)
         }
+        defaultDeviceID = defaultID
     }
 
     private func installHotplugListener() {

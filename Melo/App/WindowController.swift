@@ -97,7 +97,7 @@ final class MeloWindowManager {
                 frame.origin.y += delta // Keep top edge anchored smoothly
                 frame.size.height = MeloTheme.miniHeight
             } else {
-                let targetHeight = max(440, lastExpandedHeight)
+                let targetHeight = max(464, lastExpandedHeight)
                 let delta = targetHeight - frame.height
                 frame.origin.y -= delta // Expand downward from top edge
                 frame.size.height = targetHeight

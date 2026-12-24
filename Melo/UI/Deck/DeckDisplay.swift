@@ -13,13 +13,13 @@ struct DeckDisplay: View {
         let shape = RoundedRectangle(cornerRadius: MeloTheme.wellRadius - 3, style: .circular)
         VStack(spacing: 0) {
             statusRow
-                .frame(height: 20)
-                .padding(.horizontal, 4)
-                .padding(.top, 5)
+                .frame(height: 24)
+                .padding(.horizontal, 5)
+                .padding(.top, 6)
             Spacer(minLength: 0)
             trackRow
-                .padding(.horizontal, 9)
-                .padding(.bottom, 9)
+                .padding(.horizontal, 11)
+                .padding(.bottom, 12)
                 .shadow(color: .black.opacity(0.6), radius: 2)
         }
         .background {
@@ -46,7 +46,7 @@ struct DeckDisplay: View {
             if store.isPlaying {
                 RadialGradient(
                     colors: [MeloTheme.play.opacity(0.45), .clear],
-                    center: UnitPoint(x: 0.1, y: 0.1), startRadius: 0, endRadius: 48
+                    center: UnitPoint(x: 0.1, y: 0.1), startRadius: 0, endRadius: 60
                 )
             }
         }
@@ -79,10 +79,10 @@ struct DeckDisplay: View {
             HStack(spacing: 5) {
                 Circle()
                     .fill(store.isPlaying ? MeloTheme.play : Color(white: 0.45))
-                    .frame(width: 7, height: 7)
+                    .frame(width: 8.5, height: 8.5)
                     .shadow(color: store.isPlaying ? MeloTheme.play : .clear, radius: 4)
                 Text(status)
-                    .font(MeloFont.mono(10.5, .semibold))
+                    .font(MeloFont.mono(12.5, .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .fixedSize()
@@ -120,13 +120,13 @@ struct DeckDisplay: View {
     private func formatLabels(_ track: Track) -> some View {
         HStack(spacing: 6) {
             Text(track.rateAndDepthLabel)
-                .font(MeloFont.mono(9.5, .medium))
+                .font(MeloFont.mono(11, .medium))
                 .foregroundStyle(.white.opacity(0.6))
             Text(track.codecName.uppercased())
-                .font(MeloFont.mono(9, .semibold))
+                .font(MeloFont.mono(10.5, .semibold))
                 .foregroundStyle(track.isLossless ? Color.black : .white)
-                .padding(.horizontal, 3.5)
-                .frame(height: 12)
+                .padding(.horizontal, 4)
+                .frame(height: 15)
                 .background {
                     if track.isLossless {
                         Rectangle().fill(.white)
@@ -145,7 +145,7 @@ struct DeckDisplay: View {
     // MARK: - Track line
 
     private var trackRow: some View {
-        HStack(spacing: 9) {
+        HStack(spacing: 11) {
             if store.currentTrack != nil {
                 artworkKey
             }
@@ -153,11 +153,11 @@ struct DeckDisplay: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             DeckCounter()
         }
-        .frame(height: 48)
+        .frame(height: 60)
     }
 
     private var artworkKey: some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 7.5, style: .continuous)
         return Button { showInfo.toggle() } label: {
             Group {
                 if let artwork = store.currentArtwork {
@@ -166,12 +166,12 @@ struct DeckDisplay: View {
                     ZStack {
                         Color.black.opacity(0.35)
                         Image(systemName: "music.note")
-                            .font(.system(size: 18, weight: .medium))
+                            .font(.system(size: 22, weight: .medium))
                             .foregroundStyle(.white.opacity(0.7))
                     }
                 }
             }
-            .frame(width: 48, height: 48)
+            .frame(width: 60, height: 60)
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(0.22), lineWidth: 0.75))
             .contentShape(shape)
@@ -188,11 +188,11 @@ struct DeckDisplay: View {
     private var titleBlock: some View {
         if let track = store.currentTrack {
             VStack(alignment: .leading, spacing: 2) {
-                MarqueeText(text: track.title, font: .system(size: 15, weight: .semibold), color: .white, tracking: 0)
-                    .frame(height: 20)
+                MarqueeText(text: track.title, font: .system(size: 18, weight: .semibold), color: .white, tracking: 0)
+                    .frame(height: 24)
                 if !track.artist.isEmpty {
                     Text(track.artist)
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 15))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                 }
@@ -202,7 +202,7 @@ struct DeckDisplay: View {
             .accessibilityLabel(track.artist.isEmpty ? track.title : "\(track.title) by \(track.artist)")
         } else {
             Text("DROP AUDIO FILES")
-                .font(MeloFont.mono(11.5, .medium))
+                .font(MeloFont.mono(13, .medium))
                 .foregroundStyle(.white.opacity(0.7))
                 .lineLimit(1)
                 .allowsHitTesting(false)
@@ -222,9 +222,9 @@ private struct DisplayKey: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(isOn ? MeloTheme.accentBright : .white.opacity(isHovered ? 1 : 0.6))
-                .frame(width: 20, height: 20)
+                .frame(width: 24, height: 24)
                 .background(Circle().fill(.white.opacity(isHovered ? 0.14 : 0)))
                 .contentShape(Circle())
         }
@@ -250,7 +250,7 @@ private struct DeckCounter: View {
             if store.currentTrack != nil {
                 Button { store.showRemainingTime.toggle() } label: {
                     Text(secondaryLabel)
-                        .font(MeloFont.mono(11.5, .medium))
+                        .font(MeloFont.mono(14, .medium))
                         .foregroundStyle(.white)
                         .contentShape(Rectangle())
                 }

@@ -118,6 +118,9 @@ struct Track: Identifiable, Codable, Equatable, Hashable, Sendable {
 
     /// Fast C-level FFmpeg probe (or native MIDI probe) for a local audio URL.
     nonisolated static func probe(url: URL) -> Track? {
+        // A playlist can name anything. Reading a device or a pipe may never end.
+        var info = stat()
+        guard stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
         if MIDIFileSupport.isMIDIFile(url) {
             return MIDIFileSupport.probe(url: url)
         }

@@ -2,6 +2,7 @@ import Foundation
 import AppKit
 import SwiftUI
 import CoreImage
+import ImageIO
 import Observation
 import UniformTypeIdentifiers
 
@@ -59,7 +60,9 @@ final class PlayerStore {
     var searchQuery: String = ""
     /// True while the visible queue is taller than its panel.
     var isQueueScrollable: Bool = false
-    var showRemainingTime: Bool = true
+    var showRemainingTime: Bool = true {
+        didSet { persistState() }
+    }
     var scrollToCurrentTrigger: Int = 0
     var scrollToSelectedTrigger: Int = 0
     var selectedTrackID: UUID?
@@ -126,6 +129,9 @@ final class PlayerStore {
     // MARK: - Current Track Artwork
     var currentArtwork: NSImage?
     private var artworkCache: [URL: NSImage] = [:]
+    /// Files whose picture is being read, or couldn't be.
+    @ObservationIgnored private var artworkLoads: Set<URL> = []
+    private var artworkMisses: Set<URL> = []
 
     // MARK: - Queue Undo
     struct QueueUndoSnapshot: Sendable {
@@ -147,19 +153,22 @@ final class PlayerStore {
     private var progressTimer: Timer?
     private var statusDismissTask: Task<Void, Never>?
     private var isRestoringState = false
+    private var saveTask: Task<Void, Never>?
     private var isLoadedInEngine = false
 
     // MARK: - Computed Properties
 
-    var currentTrack: Track? {
-        guard let id = currentTrackID else { return nil }
-        return tracks.first(where: { $0.id == id })
-    }
+    var currentTrack: Track? { currentIndex.map { tracks[$0] } }
 
+    /// Read many times a second, so it looks where the track was last before it looks everywhere.
     var currentIndex: Int? {
         guard let id = currentTrackID else { return nil }
-        return tracks.firstIndex(where: { $0.id == id })
+        if tracks.indices.contains(lastIndex), tracks[lastIndex].id == id { return lastIndex }
+        guard let index = tracks.firstIndex(where: { $0.id == id }) else { return nil }
+        lastIndex = index
+        return index
     }
+    @ObservationIgnored private var lastIndex = 0
 
     var filteredTracks: [Track] {
         let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -211,8 +220,7 @@ final class PlayerStore {
         engine.onError = { [weak self] message in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.isPlaying = false
-                self.stopProgressTimer()
+                self.stop()
                 self.showStatus("Playback error: \(message)")
             }
         }
@@ -304,44 +312,44 @@ final class PlayerStore {
 
     func nextTrack() {
         guard !tracks.isEmpty else { return }
+        advance()
+    }
 
-        if isShuffleEnabled {
-            if shuffleOrder.isEmpty { rebuildShuffleOrder() }
-            if let currID = currentTrackID, let pos = shuffleOrder.firstIndex(of: currID) {
-                let nextPos = pos + 1
-                if nextPos < shuffleOrder.count {
-                    if let next = tracks.first(where: { $0.id == shuffleOrder[nextPos] }) {
-                        playTrack(next)
-                        return
-                    }
-                } else if repeatMode == .all {
-                    rebuildShuffleOrder()
-                    if let firstID = shuffleOrder.first,
-                       let first = tracks.first(where: { $0.id == firstID }) {
-                        playTrack(first)
-                        return
-                    }
-                }
-            } else if let first = tracks.randomElement() {
-                playTrack(first)
-                return
-            }
-            return
-        }
-
-        guard let idx = currentIndex else {
-            playTrack(tracks[0])
-            return
-        }
-
-        let nextIdx = idx + 1
-        if nextIdx < tracks.count {
-            playTrack(tracks[nextIdx])
-        } else if repeatMode == .all {
-            playTrack(tracks[0])
+    /// Plays the next available track, or stops at the end of the queue.
+    private func advance() {
+        // Files can disappear while queued, so skip the ones that are gone.
+        if let next = upcomingTracks().first(where: { FileManager.default.fileExists(atPath: $0.url.path) }) {
+            playTrack(next)
         } else {
             stop()
         }
+    }
+
+    /// Tracks after the current one in playing order. With Repeat All it wraps around and ends with the current track.
+    private func upcomingTracks() -> [Track] {
+        guard isShuffleEnabled else {
+            guard let index = currentIndex else { return tracks }
+            return Array(tracks[(index + 1)...]) + (repeatMode == .all ? Array(tracks[...index]) : [])
+        }
+        if shuffleOrder.count != tracks.count { rebuildShuffleOrder() }
+        var order = shuffleOrder[...]
+        if let current = currentTrackID, let position = shuffleOrder.firstIndex(of: current) {
+            order = shuffleOrder[(position + 1)...]
+            if repeatMode == .all {
+                if order.isEmpty {
+                    // New round with every track, but not the one that just played first.
+                    shuffleOrder.shuffle()
+                    if shuffleOrder.count > 1, shuffleOrder[0] == current {
+                        shuffleOrder.swapAt(0, Int.random(in: 1..<shuffleOrder.count))
+                    }
+                    order = shuffleOrder[...]
+                } else {
+                    order += shuffleOrder[...position]
+                }
+            }
+        }
+        let byID = Dictionary(tracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return order.compactMap { byID[$0] }
     }
 
     func previousTrack() {
@@ -414,6 +422,7 @@ final class PlayerStore {
     }
 
     func jumpToCurrentTrack() {
+        isMiniMode = false
         activeTab = .playlist
         if !searchQuery.isEmpty {
             searchQuery = ""
@@ -421,53 +430,11 @@ final class PlayerStore {
         scrollToCurrentTrigger += 1
     }
 
-    private func handleTrackFinished() {
-        if repeatMode == .one, let current = currentTrack {
+    func handleTrackFinished() {
+        if repeatMode == .one, let current = currentTrack, FileManager.default.fileExists(atPath: current.url.path) {
             playTrack(current)
-            return
-        }
-
-        guard !tracks.isEmpty else {
-            isPlaying = false
-            stopProgressTimer()
-            return
-        }
-
-        if isShuffleEnabled {
-            if shuffleOrder.isEmpty { rebuildShuffleOrder() }
-            if let currID = currentTrackID, let pos = shuffleOrder.firstIndex(of: currID) {
-                let nextPos = pos + 1
-                if nextPos < shuffleOrder.count,
-                   let next = tracks.first(where: { $0.id == shuffleOrder[nextPos] }) {
-                    playTrack(next)
-                    return
-                } else if repeatMode == .all {
-                    rebuildShuffleOrder()
-                    if let firstID = shuffleOrder.first,
-                       let first = tracks.first(where: { $0.id == firstID }) {
-                        playTrack(first)
-                        return
-                    }
-                }
-            }
-            isPlaying = false
-            currentTime = 0
-            stopProgressTimer()
-            updateNowPlaying()
-            return
-        }
-
-        if let idx = currentIndex {
-            if idx + 1 < tracks.count {
-                playTrack(tracks[idx + 1])
-            } else if repeatMode == .all {
-                playTrack(tracks[0])
-            } else {
-                isPlaying = false
-                currentTime = 0
-                stopProgressTimer()
-                updateNowPlaying()
-            }
+        } else {
+            advance()
         }
     }
 
@@ -494,6 +461,7 @@ final class PlayerStore {
                     return
                 }
 
+                self.pendingUndo = nil // Undoing an older change would drop the new tracks
                 let wasEmpty = self.tracks.isEmpty
                 if replaceQueue {
                     self.stop()
@@ -591,13 +559,16 @@ final class PlayerStore {
     func undoLastQueueAction() {
         guard let snapshot = pendingUndo else { return }
         pendingUndo = nil
+        // When the same track is still current, leave playback alone instead of jumping back in time.
+        let keepsPlayback = currentTrackID != nil && currentTrackID == snapshot.currentTrackID
+        if !keepsPlayback { stop() }
         tracks = snapshot.tracks
         currentTrackID = snapshot.currentTrackID
         selectedTrackID = snapshot.selectedTrackID
-        currentTime = snapshot.currentTime
         rebuildShuffleOrder()
 
-        if let current = currentTrack {
+        if !keepsPlayback, let current = currentTrack {
+            currentTime = snapshot.currentTime
             loadArtworkForCurrentTrack(current)
             if snapshot.wasPlaying {
                 isPlaying = true
@@ -647,6 +618,10 @@ final class PlayerStore {
         let moved = tracks.remove(at: fromIdx)
         let insertIdx = fromIdx < currIdx ? currIdx : currIdx + 1
         tracks.insert(moved, at: min(insertIdx, tracks.count))
+        shuffleOrder.removeAll { $0 == track.id }
+        if let position = shuffleOrder.firstIndex(where: { $0 == currentTrackID }) {
+            shuffleOrder.insert(track.id, at: position + 1)
+        }
         persistState()
         showStatus("Queued next: \(track.title)")
     }
@@ -745,6 +720,7 @@ final class PlayerStore {
 
     func loadCollection(_ collection: SavedCollection, startingAt trackIndex: Int = 0, append: Bool = false) {
         guard !collection.tracks.isEmpty else { return }
+        pendingUndo = nil
         let freshTracks = collection.tracks.map {
             Track(
                 url: $0.url,
@@ -825,15 +801,49 @@ final class PlayerStore {
 
     // MARK: - Artwork Helper
 
-    func artwork(for url: URL) -> NSImage? {
-        if let cached = artworkCache[url] {
-            return cached
-        }
-        if let data = Track.extractArtworkData(for: url), let img = NSImage(data: data) {
-            artworkCache[url] = img
-            return img
+    /// The picture of the first track that has one, or nil while it's being read in the background.
+    func artwork(forFirstOf tracks: [Track]) -> NSImage? {
+        for track in tracks where track.hasArtwork && !artworkMisses.contains(track.url) {
+            if let cached = artworkCache[track.url] { return cached }
+            loadArtwork(for: track.url)
+            return nil
         }
         return nil
+    }
+
+    private func loadArtwork(for url: URL) {
+        guard artworkLoads.insert(url).inserted else { return }
+        Task.detached(priority: .utility) {
+            let image = Self.readArtwork(url)
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.artworkLoads.remove(url)
+                if let image { self.cache(image, for: url) } else { self.artworkMisses.insert(url) }
+                if self.currentTrack?.url == url {
+                    self.currentArtwork = image
+                    self.updateNowPlaying()
+                }
+            }
+        }
+    }
+
+    private func cache(_ image: NSImage, for url: URL) {
+        if artworkCache.count > 48 { artworkCache.removeAll() }
+        artworkCache[url] = image
+    }
+
+    /// The largest picture is drawn 224 points wide. Covers of several thousand pixels take 100 MB each in memory.
+    nonisolated private static let artworkPixels = 800
+
+    nonisolated static func readArtwork(_ url: URL) -> NSImage? {
+        guard let data = Track.extractArtworkData(for: url),
+              let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+                  kCGImageSourceThumbnailMaxPixelSize: artworkPixels
+              ] as CFDictionary) else { return nil }
+        return NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
     }
 
     private func loadArtworkForCurrentTrack(_ track: Track) {
@@ -846,25 +856,7 @@ final class PlayerStore {
             currentArtwork = nil
             return
         }
-
-        Task.detached(priority: .utility) {
-            let data = Track.extractArtworkData(for: url)
-            await MainActor.run { [weak self] in
-                guard let self else { return }
-                guard let data, let image = NSImage(data: data) else {
-                    if self.currentTrack?.url == url { self.currentArtwork = nil }
-                    return
-                }
-                if self.artworkCache.count > 48 {
-                    self.artworkCache.removeAll()
-                }
-                self.artworkCache[url] = image
-                if self.currentTrack?.url == url {
-                    self.currentArtwork = image
-                    self.updateNowPlaying()
-                }
-            }
-        }
+        loadArtwork(for: url)
     }
 
     // MARK: - Internal Helpers
@@ -938,9 +930,10 @@ final class PlayerStore {
         var eqGains: [Float]
         var selectedEQPresetID: String
         var isAlwaysOnTop: Bool
+        var showRemainingTime: Bool?
     }
 
-    private static var stateFileURL: URL {
+    static var stateFileURL: URL {
         // Unit tests run inside the app, so keep them away from the user's real queue and collections.
         let base = MeloRuntime.isRunningTests
             ? FileManager.default.temporaryDirectory.appendingPathComponent("MeloTests-\(ProcessInfo.processInfo.processIdentifier)")
@@ -950,8 +943,29 @@ final class PlayerStore {
         return dir.appendingPathComponent("state.json")
     }
 
+    private static let saveQueue = DispatchQueue(label: "com.macloving.melo.state", qos: .utility)
+
+    /// Saves shortly after the last change, so dragging the volume slider doesn't write the file at every step.
     private func persistState() {
-        guard !isRestoringState else { return }
+        guard !isRestoringState, saveTask == nil else { return }
+        saveTask = Task { [weak self] in
+            // The whole queue and every collection are written each time, so not more than once a second.
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            self?.saveState()
+        }
+    }
+
+    /// Writes a pending change before the app quits.
+    func saveBeforeQuitting() {
+        guard saveTask != nil else { return }
+        saveState()
+        Self.saveQueue.sync {}
+    }
+
+    private func saveState() {
+        saveTask?.cancel()
+        saveTask = nil
         let snapshot = PersistedState(
             tracks: tracks,
             currentTrackID: currentTrackID,
@@ -964,27 +978,38 @@ final class PlayerStore {
             eqPreamp: eqPreamp,
             eqGains: eqGains,
             selectedEQPresetID: selectedEQPresetID,
-            isAlwaysOnTop: isAlwaysOnTop
+            isAlwaysOnTop: isAlwaysOnTop,
+            showRemainingTime: showRemainingTime
         )
         let url = Self.stateFileURL
-        Task.detached(priority: .utility) {
+        // One queue keeps the writes in order, so an older state can't replace a newer one.
+        Self.saveQueue.async {
             if let data = try? JSONEncoder().encode(snapshot) {
                 try? data.write(to: url, options: .atomic)
             }
         }
     }
 
+    nonisolated static func isOnMissingVolume(_ url: URL) -> Bool {
+        let parts = url.pathComponents
+        guard parts.count > 3, parts[1] == "Volumes" else { return false }
+        return !FileManager.default.fileExists(atPath: "/Volumes/\(parts[2])")
+    }
+
     private func restoreState() {
         let url = Self.stateFileURL
-        guard let data = try? Data(contentsOf: url),
-              let saved = try? JSONDecoder().decode(PersistedState.self, from: data) else {
+        guard let data = try? Data(contentsOf: url) else { return }
+        guard let saved = try? JSONDecoder().decode(PersistedState.self, from: data) else {
+            // The next save would write over the queue and collections in it: keep the file.
+            let name = "state-damaged-\(Int(Date.now.timeIntervalSince1970)).json"
+            try? FileManager.default.moveItem(at: url, to: url.deletingLastPathComponent().appendingPathComponent(name))
             return
         }
         isRestoringState = true
         defer { isRestoringState = false }
 
-        // Keep only tracks whose files still exist on disk
-        let validTracks = saved.tracks.filter { FileManager.default.fileExists(atPath: $0.url.path) }
+        // Drop deleted files, but keep tracks on a drive that just isn't connected right now
+        let validTracks = saved.tracks.filter { FileManager.default.fileExists(atPath: $0.url.path) || Self.isOnMissingVolume($0.url) }
         tracks = validTracks
         if let savedID = saved.currentTrackID, validTracks.contains(where: { $0.id == savedID }) {
             currentTrackID = savedID
@@ -1001,6 +1026,7 @@ final class PlayerStore {
         eqGains = saved.eqGains.count == 10 ? saved.eqGains : EQPreset.flat.gains
         selectedEQPresetID = saved.selectedEQPresetID
         isAlwaysOnTop = saved.isAlwaysOnTop
+        showRemainingTime = saved.showRemainingTime ?? true
         rebuildShuffleOrder()
 
         if let curr = currentTrack {

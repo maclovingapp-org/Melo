@@ -198,11 +198,30 @@ final class MeloCoreTests: XCTestCase {
             "dsd_lsbf", "dsd_msbf", "dsd_lsbf_planar", "dsd_msbf_planar",
             "ac3", "eac3", "dca", "truehd", "mlp",
             "amrnb", "amrwb", "atrac3", "atrac3plus", "real_144", "real_288",
-            "pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_s16be"
+            "pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_s16be",
+            "speex", "sbc", "aptx", "aptx_hd", "g722", "g726", "g729", "ilbc", "gsm", "gsm_ms", "qcelp", "evrc", "dss_sp",
+            "cook", "sipr", "ralf", "twinvq", "qoa", "bonk", "osq", "rka", "dst", "als", "hca", "8svx_exp", "8svx_fib",
+            "adpcm_adx", "adpcm_afc", "adpcm_dtk", "adpcm_ima_dat4", "adpcm_ima_wav", "adpcm_ms", "adpcm_mtaf", "adpcm_psx",
+            "adpcm_thp", "adpcm_thp_le", "adpcm_yamaha", "xma2"
         ]
         for name in requiredDecoders {
             let available = name.withCString { melo_has_decoder($0) }
             XCTAssertTrue(available, "Expected audio decoder '\(name)' to be compiled into Melo")
+        }
+    }
+
+    /// Melo opens any file outside a sandbox, so what it doesn't need to play sound isn't built in.
+    func testOnlyAudioIsBuiltIn() throws {
+        for name in ["h264", "hevc", "mjpeg", "png", "jpeg2000", "exr", "magicyuv", "vp9", "av1", "ass", "subrip"] {
+            XCTAssertFalse(name.withCString { melo_has_decoder($0) }, name)
+        }
+        // Lists that point to other files don't open as music, whatever they're called.
+        let song = try createSampleWAV(named: "song.wav")
+        let lists = ["#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:1.5,\n\(song.path)\n#EXT-X-ENDLIST\n", "ffconcat version 1.0\nfile '\(song.path)'\n"]
+        for (index, text) in lists.enumerated() {
+            let url = tempDir.appendingPathComponent("list\(index).mp3")
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            XCTAssertNil(Track.probe(url: url), text)
         }
     }
 
@@ -232,19 +251,9 @@ final class MeloCoreTests: XCTestCase {
 
     @MainActor
     func testQueueClearAndRemoveSupportUndoAndKeyboardNavigation() {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let stateURL = appSupport.appendingPathComponent("Melo/state.json")
-        let priorState = try? Data(contentsOf: stateURL)
-        defer {
-            if let priorState {
-                try? priorState.write(to: stateURL, options: .atomic)
-            } else {
-                try? FileManager.default.removeItem(at: stateURL)
-            }
-        }
-
         let t1 = Track(url: URL(fileURLWithPath: "/tmp/1.flac"), title: "First", artist: "A", duration: 180, codecName: "FLAC", isLossless: true)
         let t2 = Track(url: URL(fileURLWithPath: "/tmp/2.mp3"), title: "Second", artist: "B", duration: 200, codecName: "MP3")
+
         let store = PlayerStore()
         store.tracks = [t1, t2]
         store.currentTrackID = t1.id

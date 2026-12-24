@@ -39,11 +39,26 @@ final class AudioEngine: @unchecked Sendable {
     private var eofReached: Bool = false
     private var baseSeekTime: TimeInterval = 0
     private var cachedPausedTime: TimeInterval = 0
+    /// Last position read while playing. The player node can't report one once a device change stops the engine.
+    private var lastPlayingTime: TimeInterval?
     private var currentDuration: TimeInterval = 0
     private var isEngineRunning: Bool = false
     private var isPlayingState: Bool = false
     private var currentTrackURL: URL?
     private var configObserver: NSObjectProtocol?
+    /// Counts requests to rest, so playing again cancels the last one.
+    private var restRequest: UInt64 = 0
+    private static let restDelay: TimeInterval = 1
+
+    /// The last known position. The main thread reads it many times a second and must never wait for `decodeQueue`,
+    /// which can be busy opening a file on a slow drive.
+    private struct Position {
+        var time: TimeInterval = 0
+        /// Changes when another position is on its way, so an older reading can't replace it.
+        var epoch: UInt64 = 0
+        var isRefreshing = false
+    }
+    private let positionLock = OSAllocatedUnfairLock(initialState: Position())
 
     private var volumeValue: Float = 0.85
     private var isMutedValue: Bool = false
@@ -53,7 +68,13 @@ final class AudioEngine: @unchecked Sendable {
     /// Called on main actor if decoding fails to open a file.
     var onError: (@Sendable (String) -> Void)?
 
-    init() {
+    /// Without the Mac's audio device: `offlineClock` renders by hand, about as fast as real time.
+    private let isOffline: Bool
+    private var offlineClock: DispatchSourceTimer?
+
+    /// Unit tests never open the audio device.
+    init(offline: Bool = MeloRuntime.isRunningTests) {
+        isOffline = offline
         melo_ffmpeg_init()
         self.renderFormat = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
         let dlsDesc = AudioComponentDescription(
@@ -69,26 +90,38 @@ final class AudioEngine: @unchecked Sendable {
     }
 
     deinit {
+        offlineClock?.cancel()
         if let obs = configObserver {
             NotificationCenter.default.removeObserver(obs)
         }
-        decodeQueue.sync {
-            generation &+= 1
-            if meterTapInstalled {
-                eqUnit.removeTap(onBus: 0)
-                meterTapInstalled = false
-            }
-            stopMIDIOnQueue()
-            playerNode.stop()
-            engine.stop()
-            if let dec = decoder {
-                melo_decoder_close(dec)
-                decoder = nil
-            }
+        // Nothing else can be using the engine by now. Waiting for decodeQueue here would deadlock when one of
+        // its own blocks drops the last reference.
+        if meterTapInstalled {
+            eqUnit.removeTap(onBus: 0)
+        }
+        stopMIDIOnQueue()
+        playerNode.stop()
+        engine.stop()
+        if let decoder {
+            melo_decoder_close(decoder)
         }
     }
 
+    private func renderOffline() {
+        guard engine.isRunning,
+              let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 1024) else { return }
+        _ = try? engine.renderOffline(1024, to: buffer)
+    }
+
     private func configureGraph() {
+        if isOffline {
+            try? engine.enableManualRenderingMode(.offline, format: renderFormat, maximumFrameCount: 1024)
+            let clock = DispatchSource.makeTimerSource(queue: decodeQueue)
+            clock.schedule(deadline: .now(), repeating: 1024 / renderSampleRate)
+            clock.setEventHandler { [weak self] in self?.renderOffline() }
+            clock.resume()
+            offlineClock = clock
+        }
         engine.attach(playerNode)
         engine.attach(midiSynth)
         engine.attach(preEQMixer)
@@ -205,7 +238,7 @@ final class AudioEngine: @unchecked Sendable {
         spectrumLock.withLock { $0 }
     }
 
-    /// Lock-free snapshot of live 3-band audio energy [0...1].
+    /// Snapshot of live 3-band audio energy [0...1].
     func currentAudioLevels() -> AudioMeterLevels {
         meterLock.withLock { $0 }
     }
@@ -228,9 +261,9 @@ final class AudioEngine: @unchecked Sendable {
         let resumeTime = computeCurrentTimeOnQueue()
         isEngineRunning = false
 
-        guard let url = currentTrackURL else { return }
+        guard currentTrackURL != nil else { return }
         do {
-            try startEngineIfNeededOnQueue()
+            if wasPlaying { try startEngineIfNeededOnQueue() }
             if isMIDIActive {
                 reseekMIDIOnQueue(to: resumeTime, startPlaying: wasPlaying)
             } else if wasPlaying {
@@ -239,9 +272,11 @@ final class AudioEngine: @unchecked Sendable {
             } else if decoder != nil {
                 reseekAndPrimeOnQueue(to: resumeTime, startPlaying: false)
             }
-            _ = url
         } catch {
             isPlayingState = false
+            let cb = onError
+            let msg = error.localizedDescription
+            Task { @MainActor in cb?(msg) }
         }
     }
 
@@ -253,13 +288,25 @@ final class AudioEngine: @unchecked Sendable {
         isEngineRunning = true
     }
 
+    /// Lets the audio device go a moment after playback ends. A running engine keeps it, and the Mac, awake.
+    private func restWhenIdleOnQueue() {
+        restRequest &+= 1
+        let request = restRequest
+        decodeQueue.asyncAfter(deadline: .now() + Self.restDelay) { [weak self] in
+            guard let self, self.restRequest == request, !self.isPlayingState, self.engine.isRunning else { return }
+            self.engine.pause()
+            self.isEngineRunning = false
+        }
+    }
+
+    /// Whether the audio engine is running, for tests.
+    var isHoldingAudioDevice: Bool { decodeQueue.sync { engine.isRunning } }
+
     // MARK: - MIDI Helpers (decodeQueue only)
 
     private func silenceMIDISynthOnQueue() {
-        for ch in UInt8(0)..<16 {
-            midiSynth.sendController(123, withValue: 0, onChannel: ch) // All Notes Off
-            midiSynth.sendController(120, withValue: 0, onChannel: ch) // All Sound Off
-        }
+        // All Notes Off would wait for the next stretch of sound, and silence the notes a file starts with.
+        midiSynth.reset()
     }
 
     private func stopMIDIFinishTimerOnQueue() {
@@ -288,6 +335,7 @@ final class AudioEngine: @unchecked Sendable {
                 self.silenceMIDISynthOnQueue()
                 self.resetMeterLevels()
                 self.isPlayingState = false
+                self.restWhenIdleOnQueue()
                 let cb = self.onTrackFinished
                 Task { @MainActor in cb?() }
             }
@@ -322,12 +370,14 @@ final class AudioEngine: @unchecked Sendable {
             }
         } else {
             isPlayingState = false
+            restWhenIdleOnQueue()
         }
     }
 
     // MARK: - Playback API
 
     func loadAndPlay(url: URL, startTime: TimeInterval = 0, autoPlay: Bool = true) {
+        expectPosition(max(0, startTime))
         decodeQueue.async { [weak self] in
             guard let self else { return }
             self.generation &+= 1
@@ -344,6 +394,7 @@ final class AudioEngine: @unchecked Sendable {
             self.eofReached = false
             self.baseSeekTime = max(0, startTime)
             self.cachedPausedTime = max(0, startTime)
+            self.lastPlayingTime = nil
             self.currentTrackURL = url
 
             if MIDIFileSupport.isMIDIFile(url) {
@@ -379,10 +430,10 @@ final class AudioEngine: @unchecked Sendable {
                 self.cachedPausedTime = clamped
 
                 do {
-                    try self.startEngineIfNeededOnQueue()
                     seq.currentPositionInSeconds = clamped
-                    seq.prepareToPlay()
                     if autoPlay {
+                        try self.startEngineIfNeededOnQueue()
+                        seq.prepareToPlay()
                         try seq.start()
                         self.isPlayingState = true
                         self.startMIDIFinishTimerOnQueue(for: gen)
@@ -426,7 +477,7 @@ final class AudioEngine: @unchecked Sendable {
             }
 
             do {
-                try self.startEngineIfNeededOnQueue()
+                if autoPlay { try self.startEngineIfNeededOnQueue() }
             } catch {
                 self.isPlayingState = false
                 let cb = self.onError
@@ -489,11 +540,13 @@ final class AudioEngine: @unchecked Sendable {
                 self.playerNode.pause()
             }
             self.isPlayingState = false
+            self.restWhenIdleOnQueue()
             self.resetMeterLevels()
         }
     }
 
     func stop() {
+        expectPosition(0)
         decodeQueue.async { [weak self] in
             guard let self else { return }
             self.generation &+= 1
@@ -510,11 +563,13 @@ final class AudioEngine: @unchecked Sendable {
             self.currentDuration = 0
             self.currentTrackURL = nil
             self.isPlayingState = false
+            self.restWhenIdleOnQueue()
             self.resetMeterLevels()
         }
     }
 
     func seek(to seconds: TimeInterval) {
+        expectPosition(max(0, seconds))
         decodeQueue.async { [weak self] in
             guard let self else { return }
             let shouldResume = self.isPlayingState
@@ -540,6 +595,7 @@ final class AudioEngine: @unchecked Sendable {
         _ = melo_decoder_seek(dec, max(0, seconds), &actual)
         baseSeekTime = actual
         cachedPausedTime = actual
+        lastPlayingTime = nil
 
         pumpBuffersOnQueue(for: gen)
         if startPlaying {
@@ -552,13 +608,35 @@ final class AudioEngine: @unchecked Sendable {
             }
         } else {
             isPlayingState = false
+            restWhenIdleOnQueue()
         }
     }
 
-    /// Thread-safe snapshot of current playback position in seconds.
+    /// The playback position in seconds, as of the last call. Never waits; each call has the next one read in the background.
     func currentTime() -> TimeInterval {
-        decodeQueue.sync {
-            computeCurrentTimeOnQueue()
+        let (time, epoch) = positionLock.withLock { position -> (TimeInterval, UInt64?) in
+            guard !position.isRefreshing else { return (position.time, nil) }
+            position.isRefreshing = true
+            return (position.time, position.epoch)
+        }
+        guard let epoch else { return time }
+        decodeQueue.async { [weak self] in
+            guard let self else { return }
+            let now = self.computeCurrentTimeOnQueue()
+            self.positionLock.withLock { position in
+                guard position.epoch == epoch else { return }
+                position.time = now
+                position.isRefreshing = false
+            }
+        }
+        return time
+    }
+
+    private func expectPosition(_ time: TimeInterval) {
+        positionLock.withLock { position in
+            position.time = time
+            position.epoch &+= 1
+            position.isRefreshing = false
         }
     }
 
@@ -576,14 +654,13 @@ final class AudioEngine: @unchecked Sendable {
               nodeTime.isSampleTimeValid,
               let playerTime = playerNode.playerTime(forNodeTime: nodeTime),
               playerTime.sampleRate > 0 else {
-            return baseSeekTime
+            return max(baseSeekTime, lastPlayingTime ?? 0)
         }
         let elapsed = Double(playerTime.sampleTime) / playerTime.sampleRate
         let raw = max(0, baseSeekTime + elapsed)
-        if currentDuration > 0 {
-            return min(raw, currentDuration)
-        }
-        return raw
+        let position = currentDuration > 0 ? min(raw, currentDuration) : raw
+        lastPlayingTime = position
+        return position
     }
 
     // MARK: - Volume, EQ, and Output Device
@@ -619,6 +696,7 @@ final class AudioEngine: @unchecked Sendable {
     func setOutputDevice(_ deviceID: AudioDeviceID?) {
         decodeQueue.async { [weak self] in
             guard let self else { return }
+            guard !self.isOffline else { return }
             let targetID = deviceID ?? AudioDeviceManager.systemDefaultOutputDeviceID()
             guard targetID != kAudioObjectUnknown,
                   let audioUnit = self.engine.outputNode.audioUnit else { return }
@@ -684,11 +762,12 @@ final class AudioEngine: @unchecked Sendable {
                     sentinel.frameLength = 64
                     memset(data[0], 0, 64 * MemoryLayout<Float>.size)
                     memset(data[1], 0, 64 * MemoryLayout<Float>.size)
-                    playerNode.scheduleBuffer(sentinel, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                    playerNode.scheduleBuffer(sentinel, completionCallbackType: isOffline ? .dataRendered : .dataPlayedBack) { [weak self] _ in
                         guard let self else { return }
                         self.decodeQueue.async {
                             guard self.generation == gen else { return }
                             self.isPlayingState = false
+                            self.restWhenIdleOnQueue()
                             let cb = self.onTrackFinished
                             Task { @MainActor in cb?() }
                         }

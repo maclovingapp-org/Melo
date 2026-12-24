@@ -165,7 +165,8 @@ final class DeckTests: XCTestCase {
         let window = try XCTUnwrap(NSApp.windows.first { $0 is MeloWindow })
         XCTAssertFalse(window.isVisible)
         XCTAssertEqual(window.frame.width, MeloTheme.compactWidth)
-        XCTAssertEqual(window.minSize, NSSize(width: 320, height: 400))
+        XCTAssertEqual(window.minSize, NSSize(width: 320, height: MeloTheme.expandedHeightRange.lowerBound))
+        XCTAssertTrue(NSApp.mainMenu?.items.first?.submenu?.items.contains { $0.keyEquivalent == "," } == true, "the options popover opens Settings through this item")
         XCTAssertEqual(window.maxSize, NSSize(width: 480, height: 1100))
         for width in [CGFloat(320), 480, 348] {
             window.setContentSize(NSSize(width: width, height: 600))
@@ -283,6 +284,11 @@ final class DeckTests: XCTestCase {
         try await render("tip-mini", store: mini, tip: "Next Track (⌘→)")
 
         try await renderView("options", OptionsPopover().environment(playingStore()))
+        let files = DefaultPlayer(system: .init(handler: { _ in nil }, setHandler: { _, _ in }))
+        for category in SettingsCategory.allCases {
+            try await renderView("settings-\(category.rawValue)", SettingsView(updates: MeloAppDelegate.shared?.macloving.updates, category: category, defaultPlayer: files).environment(playingStore()).background(Color(nsColor: .windowBackgroundColor)))
+        }
+        try await renderView("settings-search", SettingsView(updates: nil, query: "sound", defaultPlayer: files).environment(playingStore()).background(Color(nsColor: .windowBackgroundColor)))
         try await renderView("info", TrackInfoPopover().environment(playingStore()))
     }
 
